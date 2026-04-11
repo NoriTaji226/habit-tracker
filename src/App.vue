@@ -1,5 +1,7 @@
 <script setup>
   import { ref, watch, onMounted } from 'vue'
+  import HabitItem from './components/HabitItem.vue'
+  import HabitList from './components/HabitList.vue'
 
   const newHabit = ref('')
   const habits = ref([
@@ -8,7 +10,7 @@
     { id: 3, name: '筋トレ', completed: false}
     ])
 
-  const addHabit = () =>{
+  const addHabit = () => {
     const trimmedHabit = newHabit.value.trim()
 
     if(!trimmedHabit) return
@@ -21,14 +23,14 @@
     newHabit.value = ''
   }
 
-  const toggleHabit =(id) =>{
+  const toggleHabit =(id) => {
     const habit = habits.value.find(item => item.id === id)
 
     if (!habit) return
     habit.completed = !habit.completed
   }
 
-   const deleteHabit = (id) =>{
+   const deleteHabit = (id) => {
     habits.value = habits.value.filter(item => item.id !== id)
   }
  
@@ -42,7 +44,7 @@
 
   watch(
     habits, 
-    (newHabits) =>{
+    (newHabits) => {
     localStorage.setItem('habits', JSON.stringify(newHabits))
     },
     {deep: true}
@@ -64,31 +66,24 @@
     <button @click="addHabit">追加</button>
   </div>
 
-  <ul>
-    <li
-      v-for="item in habits"
-      :key="item.id"
-      :class="{ 'completed-item': item.completed }"
-    >
-      <span class="habit-name"
-        :class="{ done: item.completed }"
-      >
-        {{ item.name }}
-      </span>
-
-      <div class="buttons">
-        <button 
-          :class="{ completedBtn: item.completed }"
-          @click="toggleHabit(item.id)"
-        >
-          {{ item.completed ? '戻す' : '完了' }}
-        </button>
-        <button class="delete" @click="deleteHabit(item.id)">
-          削除
-        </button>
-      </div>
-    </li>
+<ul>
+      <HabitList 
+      :habits = "habits"
+      @toggle="toggleHabit"
+      @delete="deleteHabit"
+      />
   </ul>
+
+<!--  <ul>
+      <HabitItem 
+      v-for="item in habits" 
+      :key="item.id"
+      :item="item"
+      @toggle="toggleHabit"
+      @delete="deleteHabit"
+      />
+  </ul>
+-->
 </div>
 </template>
 <style>
@@ -130,71 +125,11 @@ input:focus {
   box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
 }
 
-button {
-  padding: 6px 10px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  background: #4caf50;
-  color: white;
-}
-
-button:hover{
-  opacity: 0.8;
-}
-
-button.delete {
-  background: transparent;
-  color: #f44336;
-}
-
-button.delete:hover {
-  background: rgba(244, 67, 54, 0.08);
-}
-
 ul {
   list-style: none;
   padding: 0;
 }
 
-li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px;
-  margin-bottom: 8px;
-  background: #fafafa;
-  border-radius: 6px;
-  transition: 0.2s;
-}
 
-li:hover {
-  background: #f0f0f0;
-}
 
-li.completed-item {
-  background: #f1f1f1;
-}
-
-li.completed-item:hover {
-  background: #ebebeb;
-}
-
-.habit-name {
-  flex: 1;
-}
-
-.buttons {
-  display: flex;
-  gap: 5px;
-}
-
-.completedBtn {
-   background: #ccc;
-   color: #666;
-}
-.done {
-  text-decoration: line-through;
-  color: gray;
-}
 </style>
